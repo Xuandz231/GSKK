@@ -1,0 +1,300 @@
+﻿.station-map {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 420px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background:
+    linear-gradient(90deg, rgba(10, 104, 180, 0.08) 1px, transparent 1px),
+    linear-gradient(0deg, rgba(10, 104, 180, 0.08) 1px, transparent 1px),
+    radial-gradient(circle at 18% 20%, rgba(0, 166, 180, 0.18), transparent 24%),
+    radial-gradient(circle at 82% 72%, rgba(237, 28, 36, 0.12), transparent 24%),
+    #f8fbff;
+  background-size: 44px 44px, 44px 44px, auto, auto, auto;
+}
+
+.coordinate-map::before,
+.coordinate-map::after {
+  content: "";
+  position: absolute;
+  inset: 68px 32px auto 32px;
+  height: 78px;
+  border: 1px solid rgba(100, 116, 139, 0.22);
+  border-right: 0;
+  border-left: 0;
+  transform: rotate(-10deg);
+}
+
+.coordinate-map::after {
+  inset: auto 48px 88px 28px;
+  transform: rotate(8deg);
+}
+
+.map-pin {
+  position: absolute;
+  display: grid;
+  width: 154px;
+  min-height: 92px;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: var(--radius);
+  color: #ffffff;
+  background: var(--green);
+  box-shadow: 0 14px 28px rgba(15, 23, 42, 0.18);
+  transform: translate(-50%, -50%);
+  z-index: 2;
+}
+
+.map-pin button {
+  all: unset;
+  cursor: pointer;
+}
+
+.map-pin strong {
+  overflow: hidden;
+  font-size: 0.82rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.map-pin span {
+  font-size: 0.72rem;
+  opacity: 0.86;
+}
+
+.map-pin em {
+  justify-self: start;
+  font-size: 1.45rem;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.map-pin.is-selected {
+  outline: 4px solid rgba(38, 116, 217, 0.2);
+}
+
+.map-coordinate-note,
+.map-loading {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  z-index: 1;
+  max-width: min(360px, calc(100% - 28px));
+  border: 1px solid rgba(10, 104, 180, 0.16);
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 10px 24px rgba(31, 49, 74, 0.08);
+  padding: 10px 12px;
+}
+
+.map-coordinate-note strong,
+.map-coordinate-note span {
+  display: block;
+}
+
+.map-coordinate-note strong {
+  color: var(--blue-dark);
+  font-size: 0.82rem;
+}
+
+.map-coordinate-note span {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+.leaflet-map-shell {
+  background: #eef3f8;
+}
+
+.leaflet-map-canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.leaflet-map-shell .leaflet-container {
+  width: 100%;
+  height: 100%;
+  font: inherit;
+}
+
+.leaflet-control-zoom a {
+  color: var(--ink) !important;
+  transition: background var(--motion), color var(--motion);
+}
+
+.leaflet-control-zoom a:hover {
+  color: var(--blue-dark) !important;
+  background: var(--blue-soft) !important;
+}
+
+.leaflet-control-attribution {
+  border-radius: 6px 0 0 0;
+  color: rgba(27, 43, 60, 0.58) !important;
+  background: rgba(255, 255, 255, 0.72) !important;
+  font-size: 0.68rem !important;
+  line-height: 1.3 !important;
+  padding: 2px 5px !important;
+}
+
+.leaflet-control-attribution a {
+  color: inherit !important;
+  text-decoration: none;
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-hover);
+}
+
+.leaflet-popup-content {
+  margin: 12px 14px;
+}
+
+.leaflet-station-marker {
+  position: relative;
+  display: grid;
+  min-width: 54px;
+  place-items: center;
+  gap: 2px;
+  border: 2px solid #ffffff;
+  border-radius: var(--radius);
+  color: #ffffff;
+  background: var(--marker-color, var(--blue));
+  box-shadow: 0 12px 24px rgba(15, 23, 42, 0.24);
+  padding: 7px 10px;
+  transition: transform var(--motion), box-shadow var(--motion), filter var(--motion), opacity var(--motion);
+}
+
+.leaflet-station-marker::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -9px;
+  width: 16px;
+  height: 16px;
+  background: inherit;
+  border-right: 2px solid #ffffff;
+  border-bottom: 2px solid #ffffff;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.leaflet-station-marker.is-selected {
+  outline: 4px solid rgba(10, 104, 180, 0.24);
+  transform: translateY(-3px);
+  box-shadow: 0 16px 30px rgba(15, 23, 42, 0.28);
+  animation: markerPulse 1400ms ease-in-out infinite;
+}
+
+.leaflet-station-marker.is-offline {
+  filter: grayscale(1);
+  opacity: 0.72;
+}
+
+.leaflet-station-marker span {
+  font-size: 0.66rem;
+  font-weight: 700;
+}
+
+.leaflet-station-marker strong {
+  position: relative;
+  z-index: 1;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.station-popup {
+  display: grid;
+  gap: 4px;
+  color: var(--ink);
+  font-size: 0.88rem;
+}
+
+.station-popup strong,
+.station-popup span {
+  display: block;
+}
+
+.station-popup strong {
+  font-size: 0.95rem;
+}
+
+.station-popup span {
+  color: var(--muted);
+}
+
+.station-focus {
+  min-height: 420px;
+}
+
+.focus-grid {
+  display: grid;
+  gap: 18px;
+}
+
+.gauge {
+  display: grid;
+  width: min(240px, 100%);
+  aspect-ratio: 1;
+  place-items: center;
+  justify-self: center;
+  border-radius: 999px;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at center, #ffffff 0 56%, transparent 57%),
+    conic-gradient(var(--green) 0deg, var(--green) 150deg, #e7edf4 150deg 360deg);
+}
+
+.gauge span {
+  align-self: end;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.gauge strong {
+  align-self: start;
+  font-size: 3rem;
+  line-height: 1;
+}
+
+.reading-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+
+.reading-list div {
+  min-height: 64px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-soft);
+}
+
+.reading-list dt {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.reading-list dd {
+  margin: 4px 0 0;
+  color: var(--ink);
+  font-size: 1.02rem;
+  font-weight: 700;
+}
+
+.chart-frame {
+  height: 320px;
+  min-height: 320px;
+}
+
+.chart-frame canvas {
+  width: 100%;
+  height: 100%;
+}

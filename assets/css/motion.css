@@ -1,0 +1,50 @@
+﻿  text-align: center;
+  }
+
+  @keyframes contentEnter {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes panelEnter {
+    from {
+      opacity: 0;
+      transform: translateX(-14px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes toastEnter {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes markerPulse {
+
+    0%,
+    100% {
+      outline-color: rgba(10, 104, 180, 0.2);
+    }
+
+    50% {
+      outline-color: rgba(10, 104, 180, 0.42);
+    }
+  }

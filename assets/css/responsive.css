@@ -1,0 +1,305 @@
+﻿@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+@media (max-width: 1180px) {
+  .login-screen {
+    grid-template-columns: minmax(340px, 430px) minmax(0, 1fr);
+  }
+
+  .login-panel {
+    padding: 44px;
+  }
+
+  .login-aside {
+    padding: 56px;
+  }
+
+  .login-aside h2 {
+    font-size: 3rem;
+  }
+
+  .topbar {
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+
+  .topbar-actions {
+    display: grid;
+    justify-content: start;
+    grid-template-columns: minmax(240px, 1fr) 44px 130px 96px;
+  }
+
+  .topbar-actions .user-card {
+    grid-column: 1 / -1;
+    width: min(360px, 100%);
+  }
+
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ops-strip,
+  .insight-grid,
+  .report-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .overview-layout,
+  .two-columns,
+  .stations-layout,
+  .alerts-layout,
+  .integrations-layout,
+  .operations-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .integrations-layout .ai-panel {
+    grid-row: auto;
+  }
+}
+
+@media (max-width: 860px) {
+  body.auth-locked {
+    overflow: auto;
+  }
+
+  .login-screen {
+    grid-template-columns: 1fr;
+  }
+
+  .login-aside {
+    display: none;
+  }
+
+  .login-panel {
+    min-height: 100vh;
+    padding: 34px 28px;
+  }
+
+  .login-copy h1 {
+    font-size: 2.25rem;
+  }
+
+  .app-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    position: static;
+    height: auto;
+    padding: 16px;
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .brand {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .brand-logo {
+    width: 146px;
+    height: 38px;
+  }
+
+  .tab-nav {
+    display: flex;
+    max-width: 100%;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+
+  .tab-link {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    flex: 0 0 88px;
+    min-height: 64px;
+    text-align: center;
+  }
+
+  .nav-icon {
+    font-size: 0.72rem;
+  }
+
+  .sidebar-footer {
+    display: none;
+  }
+
+  body.sidebar-collapsed .app-shell {
+    grid-template-columns: 1fr;
+  }
+
+  body.sidebar-collapsed .sidebar {
+    padding: 16px;
+  }
+
+  body.sidebar-collapsed .brand-logo {
+    width: 146px;
+    border-color: rgba(255, 255, 255, 0.75);
+    opacity: 1;
+    padding: 7px 9px;
+    transform: none;
+  }
+
+  body.sidebar-collapsed .brand-text,
+  body.sidebar-collapsed .tab-link span:not(.nav-icon) {
+    max-width: 180px;
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+  }
+
+  .workspace {
+    padding: 18px;
+  }
+
+  .topbar {
+    display: grid;
+    margin: -18px -18px 18px;
+    padding: 14px 18px;
+  }
+
+  .topbar h1 {
+    font-size: 1.45rem;
+  }
+
+  .topbar>div:first-child {
+    min-width: 0;
+  }
+
+  .topbar-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 48px;
+    justify-content: stretch;
+    align-items: end;
+  }
+
+  .field.compact,
+  .topbar-actions .primary-button,
+  .topbar-tool,
+  .user-card {
+    width: 100%;
+  }
+
+  .field.compact {
+    grid-column: 1;
+  }
+
+  .topbar-actions .icon-button {
+    grid-column: 2;
+    width: 48px;
+  }
+
+  .topbar-actions .primary-button,
+  .topbar-tool,
+  .user-card {
+    grid-column: 1 / -1;
+  }
+
+  .user-card {
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+  }
+
+  .kpi-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ops-strip,
+  .insight-grid,
+  .report-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .station-map {
+    min-height: 340px;
+  }
+
+  .map-pin {
+    width: 136px;
+  }
+}
+
+@media (max-width: 620px) {
+
+  .form-grid,
+  .reading-list {
+    grid-template-columns: 1fr;
+  }
+
+  .panel-heading,
+  .section-header,
+  .dialog-heading {
+    display: grid;
+  }
+
+  .panel-actions {
+    justify-content: stretch;
+  }
+
+  .section-actions {
+    display: grid;
+    justify-content: stretch;
+  }
+
+  .panel-actions .pill,
+  .panel-actions button,
+  .section-actions button,
+  .section-actions .field {
+    width: 100%;
+  }
+
+  .form-actions {
+    justify-content: stretch;
+  }
+
+  .form-actions button {
+    flex: 1;
+  }
+
+  .chart-frame {
+    height: 260px;
+    min-height: 260px;
+  }
+}
+
+@media print {
+  body {
+    background: #ffffff;
+  }
+
+  .sidebar,
+  .topbar,
+  .toast-stack,
+  .tab-panel:not(#tab-reports),
+  #tab-reports .section-actions {
+    display: none !important;
+  }
+
+  .app-shell {
+    display: block;
+  }
+
+  .workspace {
+    padding: 0;
+  }
+
+  #tab-reports {
+    display: grid !important;
+  }
+
+  .panel,
+  .metric-card {
+    box-shadow: none;
+    break-inside: avoid;
+  }
+}
