@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MobiFone Giám sát không khí</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="icon" href="mobifone-logo-cropped.png" type="image/png">
+  <link rel="stylesheet" href="style.css?v=20260709-fix7">
+</head>
+
+<body class="auth-locked">
+  <section class="login-screen" id="loginScreen" aria-label="Dang nhap quan tri">
+    <div class="login-panel">
+      <div class="login-brand">
+        <img src="mobifone-logo-cropped.png" alt="MobiFone">
+        <span>Giám sát không khí</span>
+      </div>
+      <div class="login-copy">
+        <p class="eyebrow">Trung tâm vận hành</p>
+        <h1>Đăng nhập hệ thống giám sát không khí</h1>
+        <p>Hệ thống giám sát chất lượng không khí cho các điểm đo MobiFone.</p>
+      </div>
+      <form class="login-form" id="loginForm">
+        <label class="field">
+          <span>Tài khoản</span>
+          <input id="loginUser" type="text" value="admin" autocomplete="username" required>
+        </label>
+        <label class="field">
+          <span>Mật khẩu</span>
+          <input id="loginPassword" type="password" value="123456" autocomplete="current-password" required>
+        </label>
+        <p class="login-error" id="loginError" aria-live="polite"></p>
+        <button class="primary-button login-submit" type="submit">Đăng nhập</button>
+      </form>
+      <div class="login-demo">
+        Tài khoản demo: <strong>admin</strong> / <strong>123456</strong>
+      </div>
+    </div>
+    <div class="login-aside">
+      <div class="login-aside-content">
+        <span class="system-chip">MobiFone Air Quality</span>
+        <h2>Giám sát không khí theo thời gian thực</h2>
+        <p>Theo dõi AQI, cảnh báo sớm, tọa độ trạm và trạng thái truyền dữ liệu trong cùng một hệ thống.</p>
+        <div class="login-stat-grid">
+          <div>
+            <strong>5 phút</strong>
+            <span>chu kỳ cảnh báo sớm</span>
+          </div>
+          <div>
+            <strong>24/7</strong>
+            <span>giám sát vận hành</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-header">
+          <div class="brand-logo">
+            <img src="mobifone-logo-cropped.png" alt="MobiFone">
+          </div>
+          <button id="sidebarToggle" class="icon-button sidebar-toggle" aria-label="Thu gọn menu" title="Thu gọn/Mở rộng menu">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+        <div class="brand-text">
+          <strong>Giám sát không khí</strong>
+          <span>MobiFone Air Quality</span>
+        </div>
+      </div>
+
+      <nav class="tab-nav" aria-label="Chuyen muc">
+        <button class="tab-link is-active" data-tab="overview" type="button" title="Tổng quan">
+          <span class="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="3" y1="9" x2="21" y2="9"></line>
+              <line x1="9" y1="21" x2="9" y2="9"></line>
+            </svg></span>
+          <span>Tổng quan</span>
+        </button>
+        <button class="tab-link" data-tab="stations" type="button" title="Trạm đo">
+          <span class="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+              <circle cx="12" cy="10" r="3"></circle>
+            </svg></span>
+          <span>Trạm đo</span>
+        </button>
+        <button class="tab-link" data-tab="analytics" type="button" title="Phân tích">
+          <span class="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+            </svg></span>
+          <span>Phân tích</span>
+        </button>
+        <button class="tab-link" data-tab="alerts" type="button" title="Cảnh báo">
+          <span class="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+            </svg></span>
+          <span>Cảnh báo</span>
+        </button>
+        <button class="tab-link" data-tab="reports" type="button" title="Báo cáo">
+          <span class="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="16" y1="13" x2="8" y2="13"></line>
+              <line x1="16" y1="17" x2="8" y2="17"></line>
+              <polyline points="10 9 9 9 8 9"></polyline>
+            </svg></span>
+          <span>Báo cáo</span>
+        </button>
+        <button class="tab-link" data-tab="operations" type="button" title="Vận hành">
+          <span class="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path
+                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z">
+              </path>
+            </svg></span>
+          <span>Vận hành</span>
+        </button>
+        <button class="tab-link" data-tab="integrations" type="button" title="Tích hợp">
+          <span class="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+            </svg></span>
+          <span>Tích hợp</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <span class="status-dot" id="globalStatusDot"></span>
+        <span id="globalStatusText">Đang khởi tạo</span>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">MobiFone Air Quality</p>
+          <h1>Giám sát không khí MobiFone</h1>
+        </div>
+        <div class="topbar-actions">
+          <label class="field compact">
+            <span>Trạm đang xem</span>
+            <select id="stationSelect"></select>
+          </label>
+          <button class="icon-button" id="toggleSimulation" type="button" aria-label="Bat tat mo phong">
+            <span id="simulationIcon">II</span>
+          </button>
+          <button class="primary-button" id="quickAddStation" type="button">
+            <span>+</span>
+            Thêm trạm
+          </button>
+          <button class="ghost-button topbar-tool" id="fullscreenBoard" type="button">Màn hình</button>
+          <div class="user-card">
+            <span class="user-avatar">QT</span>
+            <div>
+              <strong id="userDisplayName">Admin User</strong>
+              <small>Quản trị trạm</small>
+            </div>
+            <button class="logout-button" id="logoutButton" type="button">Đăng xuất</button>
+          </div>
+        </div>
+      </header>
+
+      <section class="tab-panel is-active" id="tab-overview">
+        <div class="kpi-grid">
+          <article class="metric-card aqi-card">
+            <span class="metric-label">AQI toàn hệ thống</span>
+            <div class="aqi-display">
+              <strong id="overallAqi">0</strong>
+              <span id="overallAqiLabel">Đang tải</span>
+            </div>
+            <div class="meter-track">
+              <span id="overallAqiMeter"></span>
+            </div>
+          </article>
+          <article class="metric-card">
+            <span class="metric-label">Trạm hoạt động</span>
+            <strong id="onlineStations">0/0</strong>
+            <small id="stationHealth">Chưa có dữ liệu</small>
+          </article>
+          <article class="metric-card">
+            <span class="metric-label">PM2.5 trung bình</span>
+            <strong><span id="avgPm25">0</span> <em>µg/m3</em></strong>
+            <small id="pm25Trend">Theo dữ liệu hiện tại</small>
+          </article>
+          <article class="metric-card">
+            <span class="metric-label">Cảnh báo mở</span>
+            <strong id="openAlerts">0</strong>
+            <small id="alertSeverity">Không có cảnh báo</small>
+          </article>
+        </div>
+
+        <section class="ops-strip" id="operationsSummary" aria-label="Tình trạng vận hành"></section>
+
+        <div class="overview-layout">
+          <section class="panel map-panel">
+            <div class="panel-heading">
+              <div>
+                <h2>Bản đồ trạm</h2>
+                <p id="mapSummary">Các điểm đo đang được theo dõi</p>
+              </div>
+            </div>
+            <div class="station-map" id="stationMap" aria-label="So do tram do"></div>
+          </section>
+
+          <section class="panel station-focus">
+            <div class="panel-heading">
+              <div>
+                <h2 id="focusStationName">Trạm đo</h2>
+                <p id="focusStationArea">Khu vực</p>
+              </div>
+              <span class="quality-badge" id="focusQuality">--</span>
+            </div>
+            <div class="focus-grid">
+              <div class="gauge" id="aqiGauge">
+                <span>AQI</span>
+                <strong id="focusAqi">0</strong>
+              </div>
+              <dl class="reading-list">
+                <div>
+                  <dt>PM2.5</dt>
+                  <dd><span id="focusPm25">0</span> µg/m3</dd>
+                </div>
+                <div>
+                  <dt>PM10</dt>
+                  <dd><span id="focusPm10">0</span> µg/m3</dd>
+                </div>
+                <div>
+                  <dt>CO2</dt>
+                  <dd><span id="focusCo2">0</span> ppm</dd>
+                </div>
+                <div>
+                  <dt>Đường truyền</dt>
+                  <dd id="focusNetwork">--</dd>
+                </div>
+                <div>
+                  <dt>Nhiệt độ</dt>
+                  <dd><span id="focusTemp">0</span> °C</dd>
+                </div>
+                <div>
+                  <dt>Độ ẩm</dt>
+                  <dd><span id="focusHumidity">0</span>%</dd>
+                </div>
+                <div>
+                  <dt>Cập nhật</dt>
+                  <dd id="focusUpdated">--</dd>
+                </div>
+              </dl>
+            </div>
+          </section>
+        </div>
+
+        <section class="panel ai-panel early-warning-panel">
+          <div class="panel-heading">
+            <div>
+              <h2>Cảnh báo sớm chất lượng không khí</h2>
+              <p id="aiGeneratedAt">Hệ thống tự cập nhật mỗi 5 phút</p>
+            </div>
+            <div class="panel-actions">
+              <span class="pill" id="earlyWarningStatus">Đang khởi tạo</span>
+              <button class="ghost-button" id="refreshEarlyWarning" type="button">Phân tích ngay</button>
+            </div>
+          </div>
+          <div class="ai-output early-warning-output" id="aiOutput"></div>
+        </section>
+
+        <div class="content-grid two-columns">
+          <section class="panel">
+            <div class="panel-heading">
+              <div>
+                <h2>Diễn biến AQI</h2>
+                <p id="chartCaption">36 mẫu gần nhất</p>
+              </div>
+              <button class="ghost-button" id="exportCsv" type="button">Xuất CSV</button>
+            </div>
+            <div class="chart-frame">
+              <canvas id="trendChart" width="900" height="320"></canvas>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-heading">
+              <div>
+                <h2>Cảnh báo gần nhất</h2>
+                <p id="alertCaption">Theo ngưỡng đang cấu hình</p>
+              </div>
+              <button class="ghost-button" id="ackAllAlerts" type="button">Đã xử lý</button>
+            </div>
+            <div class="alert-feed" id="alertFeed"></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-stations">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Danh mục điểm đo</p>
+            <h2>Quản lý trạm</h2>
+          </div>
+          <button class="primary-button" id="openStationForm" type="button">
+            <span>+</span>
+            Thêm trạm
+          </button>
+        </div>
+
+        <div class="stations-layout">
+          <section class="panel">
+            <div class="table-wrap">
+              <table class="station-table">
+                <thead>
+                  <tr>
+                    <th>Trạm</th>
+                    <th>Khu vực</th>
+                    <th>AQI</th>
+                    <th>PM2.5</th>
+                    <th>Đường truyền</th>
+                    <th>Pin</th>
+                    <th>Tín hiệu</th>
+                    <th>Nguồn dữ liệu</th>
+                    <th>Trạng thái</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="stationTableBody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panel station-editor">
+            <div class="panel-heading">
+              <div>
+                <h2>Nhập số đo thủ công</h2>
+                <p id="manualStationName">Chọn trạm</p>
+              </div>
+              <span class="pill" id="manualSourcePill">Local</span>
+            </div>
+            <form id="manualReadingForm" class="form-grid">
+              <label class="field">
+                <span>PM2.5</span>
+                <input id="manualPm25" type="number" min="0" step="0.1" required>
+              </label>
+              <label class="field">
+                <span>PM10</span>
+                <input id="manualPm10" type="number" min="0" step="0.1" required>
+              </label>
+              <label class="field">
+                <span>CO2</span>
+                <input id="manualCo2" type="number" min="0" step="1" required>
+              </label>
+              <label class="field">
+                <span>Nhiệt độ</span>
+                <input id="manualTemp" type="number" step="0.1" required>
+              </label>
+              <label class="field">
+                <span>Độ ẩm</span>
+                <input id="manualHumidity" type="number" min="0" max="100" step="0.1" required>
+              </label>
+              <label class="field">
+                <span>Pin</span>
+                <input id="manualBattery" type="number" min="0" max="100" step="1" required>
+              </label>
+              <label class="field">
+                <span>Trạng thái trạm</span>
+                <select id="manualOnline">
+                  <option value="online">Online</option>
+                  <option value="offline">Offline</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Tín hiệu</span>
+                <input id="manualSignal" type="number" min="0" max="100" step="1" required>
+              </label>
+              <div class="form-actions">
+                <button class="primary-button" type="submit">Cập nhật số đo</button>
+                <button class="danger-button" id="deleteSelectedStation" type="button">Xóa trạm</button>
+              </div>
+            </form>
+          </section>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-analytics">
+        <div class="content-grid two-columns">
+          <section class="panel">
+            <div class="panel-heading">
+              <div>
+                <h2>Thành phần ô nhiễm</h2>
+                <p id="pollutantCaption">Số đo hiện tại của trạm</p>
+              </div>
+            </div>
+            <div class="pollutant-bars" id="pollutantBars"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-heading">
+              <div>
+                <h2>So sánh trạm</h2>
+                <p>Thứ tự theo AQI hiện tại</p>
+              </div>
+            </div>
+            <div class="ranking-list" id="stationRanking"></div>
+          </section>
+        </div>
+
+        <section class="panel">
+          <div class="panel-heading">
+            <div>
+              <h2>Nhận định xu hướng</h2>
+              <p>Đánh giá nhanh theo dữ liệu đang có</p>
+            </div>
+          </div>
+          <div class="insight-grid" id="trendInsights"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-heading">
+            <div>
+              <h2>Lịch sử dữ liệu</h2>
+              <p id="historyCaption">Các mẫu đo mới nhất</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="history-table">
+              <thead>
+                <tr>
+                  <th>Thời gian</th>
+                  <th>AQI</th>
+                  <th>PM2.5</th>
+                  <th>PM10</th>
+                  <th>CO2</th>
+                  <th>Nhiệt độ</th>
+                  <th>Độ ẩm</th>
+                </tr>
+              </thead>
+              <tbody id="historyTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section class="tab-panel" id="tab-alerts">
+        <div class="alerts-layout">
+          <section class="panel">
+            <div class="panel-heading">
+              <div>
+                <h2>Luật cảnh báo</h2>
+                <p>Ngưỡng đang áp dụng</p>
+              </div>
+              <button class="ghost-button" id="testAlarm" type="button">Thử chuông</button>
+            </div>
+            <form id="alertRuleForm" class="form-grid">
+              <label class="field">
+                <span>AQI cảnh báo</span>
+                <input id="ruleAqiWarn" type="number" min="1" max="500" step="1">
+              </label>
+              <label class="field">
+                <span>AQI nguy hiểm</span>
+                <input id="ruleAqiDanger" type="number" min="1" max="500" step="1">
+              </label>
+              <label class="field">
+                <span>CO2 cảnh báo</span>
+                <input id="ruleCo2Warn" type="number" min="350" step="10">
+              </label>
+              <label class="field">
+                <span>Mất dữ liệu sau</span>
+                <input id="ruleOfflineMinutes" type="number" min="1" max="1440" step="1">
+              </label>
+              <label class="field">
+                <span>Pin yếu dưới</span>
+                <input id="ruleBatteryWarn" type="number" min="1" max="100" step="1">
+              </label>
+              <label class="field">
+                <span>Tín hiệu yếu dưới</span>
+                <input id="ruleSignalWarn" type="number" min="1" max="100" step="1">
+              </label>
+              <label class="toggle-row">
+                <input id="ruleSound" type="checkbox">
+                <span>Âm thanh</span>
+              </label>
+              <label class="toggle-row">
+                <input id="ruleNotify" type="checkbox">
+                <span>Thông báo trình duyệt</span>
+              </label>
+              <div class="form-actions">
+                <button class="primary-button" type="submit">Lưu luật</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="panel">
+            <div class="panel-heading">
+              <div>
+                <h2>Nhật ký cảnh báo</h2>
+                <p id="alertLogCaption">Sự kiện mới nhất</p>
+              </div>
+              <button class="ghost-button" id="clearAlertLog" type="button">Xóa nhật ký</button>
+            </div>
+            <div class="log-list" id="alertLog"></div>
+          </section>
+        </div>
+
+        <section class="panel">
+          <div class="panel-heading">
+            <div>
+              <h2>Điều phối xử lý</h2>
+              <p>Trạng thái tiếp nhận và xử lý cảnh báo đang mở</p>
+            </div>
+          </div>
+          <div class="alert-workflow" id="alertWorkflow"></div>
+        </section>
+      </section>
+
+      <section class="tab-panel" id="tab-reports">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Báo cáo vận hành</p>
+            <h2>Tổng hợp chất lượng không khí</h2>
+          </div>
+          <div class="section-actions">
+            <label class="field compact report-period">
+              <span>Khoảng thời gian</span>
+              <select id="reportPeriod">
+                <option value="24h">24 giờ</option>
+                <option value="7d">7 ngày</option>
+                <option value="30d">30 ngày</option>
+              </select>
+            </label>
+            <button class="ghost-button" id="exportAllCsv" type="button">Xuất toàn bộ CSV</button>
+            <button class="primary-button" id="printReport" type="button">In báo cáo</button>
+          </div>
+        </div>
+
+        <section class="panel">
+          <div class="panel-heading">
+            <div>
+              <h2>Bản tin hệ thống</h2>
+              <p id="reportGeneratedAt">Đang chuẩn bị báo cáo</p>
+            </div>
+          </div>
+          <div class="report-summary" id="reportSummary"></div>
+        </section>
+
+        <div class="content-grid two-columns">
+          <section class="panel">
+            <div class="panel-heading">
+              <div>
+                <h2>Hiệu suất trạm</h2>
+                <p>Theo dữ liệu lịch sử đang lưu</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="report-table">
+                <thead>
+                  <tr>
+                    <th>Trạm</th>
+                    <th>AQI TB</th>
+                    <th>AQI cao nhất</th>
+                    <th>PM2.5 TB</th>
+                    <th>Online</th>
+                    <th>Mẫu</th>
+                  </tr>
+                </thead>
+                <tbody id="reportStationTable"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-heading">
+              <div>
+                <h2>Cảnh báo nổi bật</h2>
+                <p>Những sự kiện cần truy vết</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="report-table compact-table">
+                <thead>
+                  <tr>
+                    <th>Thời gian</th>
+                    <th>Nội dung</th>
+                    <th>Mức</th>
+                  </tr>
+                </thead>
+                <tbody id="reportAlertTable"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-operations">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Vận hành trạm</p>
+            <h2>Bảo trì, hiệu chuẩn và nhật ký</h2>
+          </div>
+          <button class="ghost-button" id="clearAuditLog" type="button">Xóa nhật ký thao tác</button>
+        </div>
+
+        <div class="operations-layout">
+          <section class="panel">
+            <div class="panel-heading">
+              <div>
+                <h2>Kế hoạch bảo trì</h2>
+                <p>Theo từng điểm đo đang quản lý</p>
+              </div>
+            </div>
+            <div class="maintenance-list" id="maintenanceList"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-heading">
+              <div>
+                <h2>Hồ sơ trạm đang chọn</h2>
+                <p id="maintenanceStationName">Chọn trạm để cập nhật</p>
+              </div>
+            </div>
+            <form id="maintenanceForm" class="form-grid">
+              <label class="field">
+                <span>Trạng thái vận hành</span>
+                <select id="stationStatusSelect">
+                  <option value="active">Đang hoạt động</option>
+                  <option value="maintenance">Bảo trì</option>
+                  <option value="offline">Tạm ngừng</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Người phụ trách</span>
+                <input id="stationOwner" type="text" maxlength="80">
+              </label>
+              <label class="field">
+                <span>Phiên bản firmware</span>
+                <input id="stationFirmware" type="text" maxlength="40">
+              </label>
+              <label class="field">
+                <span>Hiệu chuẩn gần nhất</span>
+                <input id="stationLastCalibration" type="date">
+              </label>
+              <label class="field">
+                <span>Bảo trì tiếp theo</span>
+                <input id="stationNextMaintenance" type="date">
+              </label>
+              <label class="field">
+                <span>Mã thiết bị</span>
+                <input id="stationHardwareId" type="text" maxlength="60">
+              </label>
+              <label class="field full-field">
+                <span>Ghi chú vận hành</span>
+                <textarea id="stationNotes" rows="4"></textarea>
+              </label>
+              <div class="form-actions">
+                <button class="primary-button" type="submit">Lưu hồ sơ</button>
+              </div>
+            </form>
+          </section>
+        </div>
+
+        <section class="panel">
+          <div class="panel-heading">
+            <div>
+              <h2>Nhật ký thao tác</h2>
+              <p>Các thay đổi quản trị và dữ liệu nhận vào</p>
+            </div>
+          </div>
+          <div class="log-list audit-log" id="auditLog"></div>
+        </section>
+      </section>
+
+      <section class="tab-panel" id="tab-integrations">
+        <div class="integrations-layout">
+          <section class="panel">
+            <div class="panel-heading">
+              <div>
+                <h2>Cổng phần cứng</h2>
+                <p id="hardwareStatus">Sẵn sàng nhận dữ liệu thiết bị</p>
+              </div>
+            </div>
+            <form id="hardwareForm" class="stack-form">
+              <label class="field">
+                <span>Endpoint nhận dữ liệu</span>
+                <input id="hardwareEndpoint" type="url" placeholder="https://...">
+              </label>
+              <label class="field">
+                <span>MQTT topic</span>
+                <input id="mqttTopic" type="text" placeholder="gskk/+/telemetry">
+              </label>
+              <label class="field">
+                <span>Chuẩn payload</span>
+                <textarea id="payloadSchema" rows="5"></textarea>
+              </label>
+              <div class="form-actions">
+                <button class="primary-button" type="submit">Lưu tích hợp</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="panel">
+            <div class="panel-heading">
+              <div>
+                <h2>Kiểm thử dữ liệu thiết bị</h2>
+                <p>Nhập payload mẫu để đẩy vào trạm đang có</p>
+              </div>
+              <button class="ghost-button" id="fillSamplePayload" type="button">Tạo mẫu</button>
+            </div>
+            <div class="stack-form">
+              <label class="field">
+                <span>Payload JSON</span>
+                <textarea id="payloadTester" rows="10"></textarea>
+              </label>
+              <div class="form-actions">
+                <button class="primary-button" id="testPayload" type="button">Ghi dữ liệu thử</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-heading">
+              <div>
+                <h2>Chuẩn kết nối</h2>
+                <p>Thông tin cho firmware và gateway sau này</p>
+              </div>
+            </div>
+            <div class="integration-guide" id="integrationGuide"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-heading">
+              <div>
+                <h2>Dữ liệu nhận gần nhất</h2>
+                <p>Nhật ký ingest từ thiết bị hoặc payload test</p>
+              </div>
+            </div>
+            <div class="log-list" id="ingestLog"></div>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog class="station-dialog" id="stationDialog">
+    <form id="stationForm" method="dialog">
+      <div class="dialog-heading">
+        <div>
+          <p class="eyebrow">Điểm đo mới</p>
+          <h2 id="stationDialogTitle">Thêm trạm</h2>
+        </div>
+        <button class="icon-button" id="closeStationDialog" type="button" aria-label="Dong">X</button>
+      </div>
+      <input id="stationEditId" type="hidden">
+      <div class="form-grid">
+        <label class="field">
+          <span>Tên trạm</span>
+          <input id="stationName" type="text" maxlength="80" required>
+        </label>
+        <label class="field">
+          <span>Mã trạm</span>
+          <input id="stationCode" type="text" maxlength="32" required>
+        </label>
+        <label class="field">
+          <span>Khu vực</span>
+          <input id="stationArea" type="text" maxlength="120" required>
+        </label>
+        <label class="field">
+          <span>Loại điểm đo</span>
+          <select id="stationType">
+            <option value="outdoor">Ngoài trời</option>
+            <option value="indoor">Trong nhà</option>
+            <option value="industrial">Khu công nghiệp</option>
+            <option value="traffic">Giao thông</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Đường truyền dữ liệu</span>
+          <select id="stationNetwork">
+            <option value="wifi">WiFi</option>
+            <option value="4g">4G</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Mã thiết bị</span>
+          <input id="stationHardwareCode" type="text" maxlength="60">
+        </label>
+        <label class="field">
+          <span>Người phụ trách</span>
+          <input id="stationOwnerInput" type="text" maxlength="80">
+        </label>
+        <label class="field">
+          <span>Trạng thái vận hành</span>
+          <select id="stationStatusInput">
+            <option value="active">Đang hoạt động</option>
+            <option value="maintenance">Bảo trì</option>
+            <option value="offline">Tạm ngừng</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Vĩ độ</span>
+          <input id="stationLat" type="number" step="0.000001" value="21.028511">
+        </label>
+        <label class="field">
+          <span>Kinh độ</span>
+          <input id="stationLng" type="number" step="0.000001" value="105.804817">
+        </label>
+      </div>
+      <div class="form-actions">
+        <button class="ghost-button" id="cancelStationForm" type="button">Hủy</button>
+        <button class="primary-button" id="saveStationButton" type="submit">Tạo trạm</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="assets/js/config.js?v=20260710-backend3"></script>
+  <script src="assets/js/app.js?v=20260710-backend3"></script>
+</body>
+
+</html>
